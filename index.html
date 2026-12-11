@@ -135,6 +135,39 @@ button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
 .forgot{text-align:right;margin-top:-6px}.forgot button,.sw button{border:0;background:none;color:var(--rose);font:500 15px Sarabun;cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
 .sw{text-align:center;color:var(--mut);font-size:15px;margin:18px 0 0}
 @media(min-width:760px){.lcard{grid-template-columns:1fr 1fr}.lart{display:flex}.lbrand-m{display:none}.lform{padding:26px 34px}}
+
+body.locked{overflow:hidden}
+#sheet .sx{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;height:36px;margin-top:-6px;pointer-events:none}
+#sheet .sx .x{pointer-events:auto;background:var(--bg);width:44px;height:44px}
+#nav:empty{display:none}
+
+/* desktop: side menu, dashboard grid, centred popups */
+@media(min-width:1024px){
+  body{padding-bottom:0}
+  #app{min-height:100vh;padding-bottom:40px}
+  #app:has(#nav:not(:empty)){padding-left:224px}
+  nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:224px;margin:0;max-width:none;flex-direction:column;justify-content:flex-start;gap:4px;padding:64px 12px 16px;background:var(--card);border-right:1px solid var(--line)}
+  nav button{width:100%;justify-content:flex-start;min-height:46px}
+  .top,.wrap{max-width:820px;padding-left:28px;padding-right:28px}
+  #app:has(#view[data-page=home]) .top,#view[data-page=home],#app:has(#view[data-page=stock]) .top,#view[data-page=stock]{max-width:1240px}
+  .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"act act" "kpi todo" "chart low" "recent low";column-gap:20px;align-items:start}
+  .d-act{grid-area:act}.d-kpi{grid-area:kpi}.d-todo{grid-area:todo}.d-low{grid-area:low}.d-chart{grid-area:chart}.d-recent{grid-area:recent}
+  .tile{min-height:104px;grid-template-columns:auto 1fr;align-items:center;align-content:center;gap:16px}
+  #view[data-page=stock] #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-content:start}
+  #view[data-page=stock] #list .empty{grid-column:1/-1}
+  #view[data-page=stock] .chips{flex-wrap:wrap}
+  #sheet{top:50%;bottom:auto;left:50%;right:auto;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 48px));max-height:88vh;border-radius:20px;padding:14px 24px 24px;box-shadow:0 20px 60px rgba(40,20,30,.28)}
+  #sheet .grab{display:none}
+  #sheet.open{animation:none}
+  #sheet:has(#mv){width:min(980px,calc(100vw - 48px))}
+  #mv #body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"who cart" "find cart";grid-template-rows:auto 1fr;align-items:start;column-gap:16px}
+  #mv #body>:nth-child(1){grid-area:who}#mv #body>:nth-child(2){grid-area:find}
+  #mv #cartBox{grid-area:cart;position:sticky;top:36px;display:grid;gap:12px}
+  #mv #cartBox>.card{max-height:calc(88vh - 220px);overflow:auto}
+  #mv #cartBox .row{flex-wrap:wrap;justify-content:flex-end}#mv #cartBox .row .grow{flex:1 0 100%}
+  #mv #cartBox:empty::before{content:'ยังไม่ได้เลือกของ กดเลือกจากรายการด้านซ้าย';border:1.5px dashed var(--line);border-radius:var(--r);padding:40px 16px;text-align:center;color:var(--mut)}
+  #toast{bottom:24px}
+}
 </style>
 </head>
 <body>
@@ -218,12 +251,11 @@ let me = null, items = [], mode = 'in';
 const cart = { OUT: {who:'', note:'', lines:[]}, IN: {who:'', note:'', lines:[]} };
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2600); }
-function openSheet(html) { $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheetBg').style.display = $('#sheet').style.display = 'block'; $('#sheet').classList.add('open'); }
+function openSheet(html) { $('#sheet').innerHTML = '<div class="grab"></div><div class="sx"><button class="x" id="sx" aria-label="ปิด">×</button></div>' + html; $('#sheetBg').style.display = $('#sheet').style.display = 'block'; $('#sheet').classList.add('open'); document.body.classList.add('locked'); $('#sheet').scrollTop = 0; $('#sx').onclick = closeSheet; $('#sx').focus({preventScroll: true}); }
 let dirty = false;
-function closeSheet() { const d = dirty; dirty = false; $('#sheetBg').style.display = $('#sheet').style.display = 'none'; $('#sheet').classList.remove('open'); if (d) route(); }
+function closeSheet() { const d = dirty; dirty = false; $('#sheetBg').style.display = $('#sheet').style.display = 'none'; $('#sheet').classList.remove('open'); document.body.classList.remove('locked'); $('#sheet').innerHTML = ''; if (d) route(); }
 async function openMove(type) {
-  openSheet('<div style="display:flex;justify-content:flex-end;margin-top:-6px"><button class="x" id="mvx" aria-label="ปิด">×</button></div><div id="mv"></div>');
-  $('#mvx').onclick = closeSheet;
+  openSheet('<div id="mv"></div>');
   try { await moveForm(type, $('#mv')); } catch (e) { $('#mv').innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
 }
 $('#sheetBg').onclick = closeSheet;
@@ -289,7 +321,7 @@ const PAGES = { home, out: () => moveForm('OUT', $('#view')), in: () => moveForm
 async function route() {
   let t = location.hash.replace('#/', '') || 'home'; if (!PAGES[t]) t = 'home';
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === (NAV_OF[t] || t)));
-  $('#view').innerHTML = '<p class="empty">กำลังโหลด…</p>'; $('#view').onclick = null; closeSheet(); scrollTo(0, 0);
+  $('#view').dataset.page = t; $('#view').innerHTML = '<p class="empty">กำลังโหลด…</p>'; $('#view').onclick = null; closeSheet(); scrollTo(0, 0);
   try { const { data, error } = await sb.from('v_item_status').select('*').order('code'); if (error) throw error; items = data; await PAGES[t](); }
   catch (e) { $('#view').innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
 }
@@ -312,33 +344,38 @@ async function home() {
   $('#view').innerHTML = `
     <h1>${hr < 12 ? 'สวัสดีตอนเช้า' : hr < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น'}, ${esc(me.display_name)}</h1>
     <p class="sub">วันนี้ต้องการทำอะไร</p>
-    <div class="tiles">
+    <div class="dash">
+    <section class="d-act"><div class="tiles">
       <button class="tile out" data-g="out">${IC.out}<div><b>เบิกของ</b><span>ตัดของออกจากคลัง</span></div></button>
       <button class="tile in" data-g="in">${IC.in}<div><b>รับของเข้า</b><span>เติมของเข้าคลัง</span></div></button>
-    </div>
-    <h2>ดัชนีชี้วัดสำคัญ</h2>
+    </div></section>
+    <section class="d-kpi"><h2>ดัชนีชี้วัดสำคัญ</h2>
     <div class="score"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="${sc}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - score / 100)}"/></svg><div><b>${score}</b><span>จาก 100</span></div></div>
       <div style="min-width:0"><p class="sub">สุขภาพคลังโดยรวม</p><h3 style="color:${sc}">${st}</h3><p class="sub" style="font-size:14px">${low.length ? `ดึงคะแนนลงมากสุดคือของใกล้หมด ${low.length} รายการ` : 'ของทุกอย่างอยู่ในเกณฑ์'}</p></div></div>
     <div class="meters">
       <div class="card meter"><div class="top"><span>ความพร้อมสต็อก</span><b style="color:var(--sage)">${ready}%</b></div><div class="track"><i style="width:${ready}%;background:var(--sage)"></i></div></div>
       <div class="card meter"><div class="top"><span>มีของพร้อมเบิก</span><b style="color:var(--rose)">${avail}%</b></div><div class="track"><i style="width:${avail}%;background:var(--rose)"></i></div></div>
     </div>
-    <h2>ควรทำก่อน</h2>
+    </section>
+    <section class="d-todo"><h2>ควรทำก่อน</h2>
     <div class="stack">
       <button class="todo" style="--c:var(--red)" data-g="stock?low"><div style="flex:1"><div class="t">สั่งเติมของที่ใกล้หมด</div><div class="sub" style="font-size:14px">${low.length} รายการ</div></div><span class="go">ดูรายการ</span></button>
       <button class="todo" style="--c:var(--amber)" data-g="stock?zero"><div style="flex:1"><div class="t">ของที่หมดคลังแล้ว</div><div class="sub" style="font-size:14px">${zeroN} รายการ</div></div><span class="go">ดูรายการ</span></button>
       <button class="todo" style="--c:var(--sage)" data-g="hist"><div style="flex:1"><div class="t">ตรวจรายการเคลื่อนไหววันนี้</div><div class="sub" style="font-size:14px">${td.out_count + td.in_count} รายการ</div></div><span class="go">ดูประวัติ</span></button>
     </div>
     <div class="foot"><span>รับเข้า 7 วัน <b style="color:var(--sage)">${in7}</b></span><span>เบิกออก 7 วัน <b style="color:var(--rose)">${out7}</b></span></div>
-    <h2>ของที่ควรสั่งเพิ่ม</h2>
+    </section>
+    <section class="d-low"><h2>ของที่ควรสั่งเพิ่ม</h2>
     <div class="card">${low.length ? low.slice(0,6).map(i => `<div class="row"><div class="grow"><div class="t">${esc(i.name)}</div><div class="s">${esc(i.code)} · ${esc(i.category)}</div></div><span class="pill ${+i.qty===0?'':'warn'}">เหลือ ${fmt(i.qty)} ${esc(i.unit)}</span></div>`).join('')
       + (low.length > 6 ? `<button class="btn soft sm" style="margin-top:10px" data-g="stock?low">ดูทั้งหมด ${low.length} รายการ</button>` : '')
       : '<p class="empty">ของทุกอย่างยังเพียงพอ</p>'}</div>
-    <h2>14 วันที่ผ่านมา</h2>
+    </section>
+    <section class="d-chart"><h2>14 วันที่ผ่านมา</h2>
     <div class="card"><div class="bars">${(days||[]).map(d => `<div title="${d.day}: เบิก ${d.out_qty} / รับ ${d.in_qty}"><i style="height:${Math.max(2,(+d.in_qty/max)*48)}%;background:var(--sage)"></i><i style="height:${Math.max(2,(+d.out_qty/max)*48)}%;background:var(--rose)"></i></div>`).join('') || '<p class="empty" style="width:100%">ยังไม่มีข้อมูล</p>'}</div>
       <p class="sub" style="margin-top:8px"><span style="color:var(--rose)">●</span> เบิกออก &nbsp; <span style="color:var(--sage)">●</span> รับเข้า</p></div>
-    <h2>ล่าสุด</h2>
-    <div class="card">${(recent||[]).map(m => moveRow(m)).join('') || '<p class="empty">ยังไม่มีรายการ</p>'}</div>`;
+    </section>
+    <section class="d-recent"><h2>ล่าสุด</h2>
+    <div class="card">${(recent||[]).map(m => moveRow(m)).join('') || '<p class="empty">ยังไม่มีรายการ</p>'}</div></section></div>`;
   $('#view').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { const [pg, f] = b.dataset.g.split('?'); if (pg === 'out' || pg === 'in') return openMove(pg.toUpperCase()); stockFilter = f || ''; go(pg); } };
 }
 function moveRow(m) {
@@ -375,14 +412,15 @@ async function moveForm(type, root) {
       + (list.map(i => { const inC = S.lines.some(l => l.code === i.code), dis = out && +i.qty <= 0;
         return `<button class="pick" data-add="${esc(i.code)}" ${dis || inC ? 'disabled' : ''}><div class="grow" style="flex:1;min-width:0"><div class="t" style="font-weight:500">${esc(i.name)}</div><div class="s sub">${esc(i.code)} · ${esc(i.category)}</div></div>
           <span class="pill ${dis ? '' : 'ok'}">${inC ? 'เลือกแล้ว' : dis ? 'หมด' : 'เหลือ ' + fmt(i.qty) + ' ' + esc(i.unit)}</span></button>`; }).join('') || '<p class="empty">ไม่พบสินค้า</p>'); };
+  const isBad = () => S.lines.some(l => !(l.qty > 0) || (out && l.qty > +find(l.code).qty));
+  const info = l => { const i = find(l.code), over = out && l.qty > +i.qty;
+    return `<div class="t">${esc(i.name)}</div><div class="s">${esc(i.code)} · มี ${fmt(i.qty)} ${esc(i.unit)}${over ? '' : ' → ' + fmt(+i.qty + (out ? -l.qty : +l.qty)) + ' หลัง' + (out ? 'เบิก' : 'รับ')}</div>${over ? `<div class="err">มีไม่พอ เหลือ ${fmt(i.qty)} ${esc(i.unit)}</div>` : ''}`; };
   const drawCart = () => {
-    const bad = S.lines.some(l => !(l.qty > 0) || (out && l.qty > +find(l.code).qty));
-    q$('#cartBox').innerHTML = S.lines.length ? `<div class="card"><h3 style="margin:0 0 4px;font-weight:500">รายการที่เลือก (${S.lines.length})</h3>${S.lines.map(l => { const i = find(l.code), over = out && l.qty > +i.qty;
-      return `<div class="row" style="align-items:flex-start"><div class="grow"><div class="t">${esc(i.name)}</div><div class="s">${esc(i.code)} · มี ${fmt(i.qty)} ${esc(i.unit)}${over ? '' : ' → ' + fmt(+i.qty + (out ? -l.qty : +l.qty)) + ' หลัง' + (out ? 'เบิก' : 'รับ')}</div>${over ? `<div class="err">มีไม่พอ เหลือ ${fmt(i.qty)} ${esc(i.unit)}</div>` : ''}</div>
+    q$('#cartBox').innerHTML = S.lines.length ? `<div class="card"><h3 style="margin:0 0 4px;font-weight:500">รายการที่เลือก (${S.lines.length})</h3>${S.lines.map(l => { return `<div class="row" style="align-items:flex-start"><div class="grow" data-info="${esc(l.code)}">${info(l)}</div>
         <div class="stepper"><button data-dec="${esc(l.code)}" aria-label="ลดจำนวน">−</button><input type="number" inputmode="decimal" min="0" step="any" value="${l.qty}" data-set="${esc(l.code)}" aria-label="จำนวน"><button data-inc="${esc(l.code)}" aria-label="เพิ่มจำนวน">+</button></div>
         <button class="x" data-rm="${esc(l.code)}" aria-label="เอาออก">×</button></div>`; }).join('')}
       <label style="margin-top:12px">หมายเหตุ (ไม่บังคับ)<input id="note" value="${esc(S.note)}"></label></div>
-      <button class="btn" id="submit" ${bad ? 'disabled' : ''}>${out ? 'ยืนยันการเบิก' : 'ยืนยันการรับเข้า'} ${S.lines.length} รายการ</button><div id="msg"></div>` : '';
+      <button class="btn" id="submit" ${isBad() ? 'disabled' : ''}>${out ? 'ยืนยันการเบิก' : 'ยืนยันการรับเข้า'} ${S.lines.length} รายการ</button><div id="msg"></div>` : '';
     const n = q$('#note'); if (n) n.oninput = () => S.note = n.value; };
   drawRes(); drawCart();
   q$('#q').oninput = drawRes;
@@ -391,7 +429,8 @@ async function moveForm(type, root) {
     else if (d.inc || d.dec) { const l = S.lines.find(x => x.code === (d.inc || d.dec)); l.qty = Math.max(0, +l.qty + (d.inc ? 1 : -1)); drawCart(); }
     else if (d.rm) { S.lines = S.lines.filter(x => x.code !== d.rm); drawRes(); drawCart(); }
     else if (t.id === 'submit') submit(); };
-  q$('#body').onchange = e => { const c = e.target.dataset.set; if (c) { S.lines.find(x => x.code === c).qty = parseFloat(e.target.value) || 0; drawCart(); } };
+  q$('#body').oninput = e => { const c = e.target.dataset.set; if (!c) return; const l = S.lines.find(x => x.code === c); l.qty = parseFloat(e.target.value) || 0;
+    e.target.closest('.row').querySelector('[data-info]').innerHTML = info(l); q$('#submit').disabled = isBad(); };
   async function submit() {
     if (out && !S.who.trim()) { q$('#msg').innerHTML = '<div class="note bad">กรอกชื่อผู้เบิกก่อน</div>'; who.focus(); return; }
     q$('#submit').disabled = true;
@@ -404,7 +443,7 @@ async function moveForm(type, root) {
     root.innerHTML = `<div class="card done">${IC.check}<h1>${out ? 'เบิกเรียบร้อย' : 'รับเข้าเรียบร้อย'}</h1><p class="sub">บันทึก ${done.length} รายการแล้ว</p>
       <div style="text-align:left;margin:16px 0">${done.map(d => `<div class="row"><div class="grow t">${esc(d.name)}</div><span class="num">${out ? '−' : '+'}${fmt(d.n)} ${esc(d.unit)}</span></div>`).join('')}</div>
       <div class="stack"><button class="btn" id="again">${out ? 'เบิกอีกครั้ง' : 'รับเข้าอีกครั้ง'}</button><button class="btn ghost" id="hm">กลับหน้าหลัก</button></div></div>`;
-    q$('#again').onclick = () => moveForm(type, root); q$('#hm').onclick = () => root.id === 'mv' ? closeSheet() : go('home'); }
+    q$('#again').onclick = () => moveForm(type, root); q$('#hm').onclick = () => { if (root.id !== 'mv') return go('home'); if (location.hash && location.hash !== '#/home') { dirty = false; closeSheet(); go('home'); } else closeSheet(); }; }
 }
 
 /* ---------- stock list + edit ---------- */
@@ -450,8 +489,9 @@ function itemSheet(it) {
       r = await sb.from('items').insert({ ...row, code, qty: 0 });
       if (!r.error) { await sb.from('movements').insert({ type:'NEW', code, qty: 0, actor: me.display_name, dept: row.category, note:'เพิ่มสินค้าใหม่' });
         const q0 = +$('#qty').value || 0; if (q0 > 0) r = await sb.rpc('set_stock', { p_code: code, p_new_qty: q0, p_note: 'ยอดเริ่มต้น' }); } }
-    else { r = await sb.from('items').update({ ...row, updated_at: new Date().toISOString() }).eq('code', it.code);
-      const nq = $('#newq').value; if (!r.error && nq !== '') { if (!$('#why').value.trim()) { $('#save').disabled = false; return say('bad', 'บอกเหตุผลที่ปรับยอดด้วย'); }
+    else { if ($('#newq').value !== '' && !$('#why').value.trim()) { $('#save').disabled = false; return say('bad', 'บอกเหตุผลที่ปรับยอดด้วย'); }
+      r = await sb.from('items').update({ ...row, updated_at: new Date().toISOString() }).eq('code', it.code);
+      const nq = $('#newq').value; if (!r.error && nq !== '') {
         r = await sb.rpc('set_stock', { p_code: it.code, p_new_qty: +nq, p_note: $('#why').value.trim() }); } }
     if (r.error) { $('#save').disabled = false; return say('bad', r.error.message); }
     toast('บันทึกแล้ว'); route();
@@ -477,7 +517,7 @@ async function hist() {
     <div class="chips" id="chips" style="margin-top:10px">${[['','ทั้งหมด'],['OUT','เบิก'],['IN','รับเข้า'],['ADJUST','ปรับยอด']].map(c => `<button class="chip ${c[0]===''?'on':''}" data-t="${c[0]}">${c[1]}</button>`).join('')}</div>
     <div class="card" id="list"></div><div class="stack" style="margin-top:12px"><button class="btn soft" id="csv">ดาวน์โหลดเป็นไฟล์ Excel (CSV)</button></div>`;
   const draw = () => { const t = text.toLowerCase(); const v = rows.filter(m => !t || `${m.code} ${m.items?.name} ${m.note} ${m.actor}`.toLowerCase().includes(t));
-    $('#list').innerHTML = v.slice(0, 120).map(moveRow).join('') || '<p class="empty">ไม่พบรายการ</p>' + (v.length > 120 ? `<p class="sub" style="text-align:center">แสดง 120 จาก ${v.length} รายการ ใช้ค้นหาเพื่อกรอง</p>` : ''); };
+    $('#list').innerHTML = (v.slice(0, 120).map(moveRow).join('') || '<p class="empty">ไม่พบรายการ</p>') + (v.length > 120 ? `<p class="sub" style="text-align:center">แสดง 120 จาก ${v.length} รายการ ใช้ค้นหาเพื่อกรอง</p>` : ''); };
   const load = async () => { let q = sb.from('movements').select('*, items(name,unit)').order('ts', {ascending:false}).limit(600); if (type) q = q.eq('type', type);
     const { data, error } = await q; if (error) return $('#list').innerHTML = `<div class="note bad">${esc(error.message)}</div>`; rows = data; draw(); };
   $('#f').oninput = e => { text = e.target.value.trim(); draw(); };

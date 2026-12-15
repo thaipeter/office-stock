@@ -625,11 +625,32 @@ async function more() {
   const admin = me.role === 'admin';
   const link = (t, s, to) => `<button class="pick" data-g="${to}"><div style="flex:1"><div class="t" style="font-weight:500">${t}</div><div class="sub" style="font-size:14px">${s}</div></div><span class="sub">›</span></button>`;
   $('#view').innerHTML = `<h1>เพิ่มเติม</h1><div class="card" style="margin-top:14px">${link('ประวัติ', 'ดูรายการเบิก รับ ปรับยอดทั้งหมด', 'hist')}${link('สรุปรายเดือน', 'ดูว่าเดือนนี้เบิกอะไรไปบ้าง', 'sum')}${admin ? link('ผู้ใช้งาน', 'อนุมัติและจัดการผู้ใช้', 'users') : ''}</div>
+    <h2>ดาวน์โหลดสรุปข้อมูล</h2><div class="card" id="dl">${[['stock','สต็อกคงเหลือทั้งหมด','ทุกรายการ จำนวน หน่วย ขั้นต่ำ สถานะ'],['low','ของใกล้หมด','เฉพาะรายการที่ต่ำกว่าขั้นต่ำ'],['month','สรุปรายเดือน (ทุกเดือน)','เบิก/รับเข้า แยกตามสินค้า'],['day','สรุปรายวัน','จำนวนเบิก/รับเข้า รายวัน']].map(([k,t,d]) => `<button class="pick" data-d="${k}"><div style="flex:1"><div class="t" style="font-weight:500">${t}</div><div class="sub" style="font-size:14px">${d}</div></div><span class="sub">⬇</span></button>`).join('')}</div>
     <div class="card form" style="margin-top:14px"><label>เปลี่ยนรหัสผ่าน<input id="np" type="password" autocomplete="new-password" placeholder="รหัสผ่านใหม่ อย่างน้อย 6 ตัวอักษร"></label><button class="btn soft" id="chpw">บันทึกรหัสผ่านใหม่</button></div>
     <div class="stack" style="margin-top:18px"><p class="sub">เข้าสู่ระบบเป็น ${esc(me.display_name)} (${admin ? 'ผู้ดูแล' : 'พนักงาน'})</p><button class="btn ghost" id="lo">ออกจากระบบ</button></div>`;
   $('#chpw').onclick = async () => { const v = $('#np').value; if (v.length < 6) return toast('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
     const { error } = await sb.auth.updateUser({ password: v }); if (error) return toast(errText(error)); $('#np').value = ''; toast('เปลี่ยนรหัสผ่านแล้ว'); };
-  $('#lo').onclick = logout; $('#view').onclick = e => { const b = e.target.closest('[data-g]'); if (b) go(b.dataset.g); };
+  $('#lo').onclick = logout;
+  $('#view').onclick = async e => {
+    const g = e.target.closest('[data-g]'); if (g) return go(g.dataset.g);
+    const b = e.target.closest('[data-d]'); if (!b || b.disabled) return;
+    const k = b.dataset.d, today = new Date().toLocaleDateString('sv', {timeZone:'Asia/Bangkok'}), old = b.innerHTML;
+    b.disabled = true; b.querySelector('.t').textContent = 'กำลังเตรียมไฟล์…';
+    try {
+      if (k === 'stock' || k === 'low') {
+        const { data, error } = await sb.from('v_item_status').select('*').order('code'); if (error) throw error;
+        const rows = data.filter(r => r.active !== false && (k === 'stock' || r.low));
+        download(`${k === 'stock' ? 'สต็อกคงเหลือ' : 'ของใกล้หมด'}-${today}.csv`, [['รหัส','ชื่อ','หมวด','คงเหลือ','หน่วย','ขั้นต่ำ','สถานะ','เบิกล่าสุด'], ...rows.map(r => [r.code, r.name, r.category, r.qty, r.unit, r.min_qty, r.low ? 'ใกล้หมด' : 'ปกติ', r.last_out ? fdt(r.last_out) : ''])]);
+      } else if (k === 'month') {
+        const { data, error } = await sb.from('v_monthly_by_item').select('*').order('month', {ascending:false}); if (error) throw error;
+        download(`สรุปรายเดือน-${today}.csv`, [['เดือน','รหัส','ชื่อ','หมวด','เบิก','รับเข้า','หน่วย'], ...data.map(r => [r.month, r.code, r.name, r.category, r.out_qty, r.in_qty, r.unit])]);
+      } else {
+        const { data, error } = await sb.from('v_daily').select('*').order('day', {ascending:false}); if (error) throw error;
+        download(`สรุปรายวัน-${today}.csv`, [['วันที่','เบิก (ชิ้น)','รับเข้า (ชิ้น)','จำนวนครั้งที่เบิก','จำนวนครั้งที่รับ'], ...data.map(r => [r.day, r.out_qty, r.in_qty, r.out_count, r.in_count])]);
+      }
+      toast('ดาวน์โหลดแล้ว');
+    } catch (err) { toast(errText(err)); }
+    b.disabled = false; b.innerHTML = old; };
 }
 
 /* ---------- history ---------- */

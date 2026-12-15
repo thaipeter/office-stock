@@ -700,9 +700,23 @@ async function sum() {
 async function users() {
   if (me.role !== 'admin') return go('home');
   const { data, error } = await sb.from('profiles').select('*').order('created_at'); if (error) throw error;
-  $('#view').innerHTML = `<h1>ผู้ใช้งาน</h1><p class="sub">คนที่สมัครใหม่จะใช้งานได้หลังคุณกดอนุมัติ</p><div class="card" style="margin-top:14px">${data.map(u => `<div class="row"><div class="grow"><div class="t">${esc(u.display_name)}</div><div class="s">${esc(u.email)} · ${u.role === 'admin' ? 'ผู้ดูแล' : 'พนักงาน'}</div></div>
-    ${u.id === me.id ? '<span class="pill ok">คุณ</span>' : `<button class="btn sm ${u.active ? 'ghost' : ''}" data-a="${u.id}" data-v="${!u.active}">${u.active ? 'ระงับ' : 'อนุมัติ'}</button>`}</div>`).join('')}</div>`;
-  $('#view').onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return;
+  const byId = Object.fromEntries(data.map(u => [u.id, u]));
+  $('#view').innerHTML = `<h1>ผู้ใช้งาน</h1><p class="sub">คนที่สมัครใหม่จะใช้งานได้หลังคุณกดอนุมัติ · ผู้ดูแลแก้สินค้า ยกเลิกรายการ และจัดการผู้ใช้ได้</p><div class="card" style="margin-top:14px">${data.map(u => `<div class="row"><div class="grow"><div class="t">${esc(u.display_name)}</div><div class="s">${esc(u.email)} · <span class="pill ${u.role === 'admin' ? 'ok' : ''}">${u.role === 'admin' ? 'ผู้ดูแล' : 'พนักงาน'}</span></div></div>
+    ${u.id === me.id ? '<span class="pill ok">คุณ</span>' : `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm ghost" data-r="${u.id}">${u.role === 'admin' ? 'ลดเป็นพนักงาน' : 'ตั้งเป็นผู้ดูแล'}</button><button class="btn sm ${u.active ? 'ghost' : ''}" data-a="${u.id}" data-v="${!u.active}">${u.active ? 'ระงับ' : 'อนุมัติ'}</button></div>`}</div>`).join('')}</div>`;
+  $('#view').onclick = async e => {
+    const r = e.target.closest('[data-r]');
+    if (r) {
+      const u = byId[r.dataset.r]; if (!u || u.id === me.id) return;
+      const to = u.role === 'admin' ? 'staff' : 'admin';
+      openSheet(`<h2>${to === 'admin' ? 'ตั้งเป็นผู้ดูแล' : 'ลดเป็นพนักงาน'}</h2><p class="sub">${esc(u.display_name || u.email)}<br>${to === 'admin' ? 'จะแก้สินค้า ยกเลิกรายการ และจัดการผู้ใช้ได้ทั้งหมด' : 'จะเบิก/รับเข้าได้อย่างเดียว แก้ไขหรือจัดการผู้ใช้ไม่ได้'}</p><div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost grow" id="rlno">ไม่ทำ</button><button class="btn grow" id="rlgo">ยืนยัน</button></div>`);
+      $('#rlno').onclick = closeSheet;
+      $('#rlgo').onclick = async () => {
+        const { error } = await sb.from('profiles').update({ role: to }).eq('id', u.id);
+        sheetClosedAt = Date.now(); closeSheet();
+        if (error) toast(errText(error)); else { toast(to === 'admin' ? 'ตั้งเป็นผู้ดูแลแล้ว' : 'ลดเป็นพนักงานแล้ว'); users(); } };
+      return;
+    }
+    const b = e.target.closest('[data-a]'); if (!b) return;
     const { error } = await sb.from('profiles').update({ active: b.dataset.v === 'true' }).eq('id', b.dataset.a);
     if (error) toast(errText(error)); else { toast(b.dataset.v === 'true' ? 'อนุมัติแล้ว' : 'ระงับแล้ว'); users(); } };
 }

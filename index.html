@@ -14,9 +14,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#fcf8f8; --card:#ffffff; --ink:#3a2f35; --mut:#85787e; --line:#f0e4e7;
-  --rose:#b04e69; --rose-d:#963f58; --rose-t:#f8e7ec;
-  --sage:#4d8a6f; --sage-t:#e6f1ec; --amber:#a86a0a; --amber-t:#fbf0dc; --red:#b3392f;
+  --bg:#fcf8f8; --card:#ffffff; --ink:#3a2f35; --mut:#6d6067; --line:#f0e4e7;
+  --rose:#a3425d; --rose-d:#8c354d; --rose-t:#f8e7ec;
+  --sage:#376c54; --sage-t:#e6f1ec; --amber:#8f5707; --amber-t:#fbf0dc; --red:#a8322a;
   --r:16px; --shadow:0 1px 2px rgba(80,40,55,.06);
 }
 @media (prefers-color-scheme:dark){:root{
@@ -38,7 +38,7 @@ p{margin:0}
 .brand{font:500 18px Prompt;color:var(--rose)}
 .who{font-size:14px;color:var(--mut);text-align:right;line-height:1.3}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav button{flex:1;max-width:120px;display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--mut);font-size:12.5px;padding:6px 2px;border-radius:12px;cursor:pointer}
+nav button{flex:1;max-width:120px;display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--mut);font-size:13.5px;padding:6px 2px;border-radius:12px;cursor:pointer}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--rose);background:var(--rose-t)}
 @media(min-width:820px){
@@ -57,7 +57,7 @@ nav button.on{color:var(--rose);background:var(--rose-t)}
 .row .t{font-weight:500;overflow-wrap:anywhere}
 .row .s{font-size:14px;color:var(--mut)}
 .num{font-weight:500;font-variant-numeric:tabular-nums}
-.pill{display:inline-block;font:500 12.5px Prompt;padding:2px 10px;border-radius:99px;background:var(--rose-t);color:var(--rose)}
+.pill{display:inline-block;font:500 13.5px Prompt;padding:2px 10px;border-radius:99px;background:var(--rose-t);color:var(--rose)}
 .pill.ok{background:var(--sage-t);color:var(--sage)} .pill.warn{background:var(--amber-t);color:var(--amber)}
 .empty{text-align:center;color:var(--mut);padding:28px 8px}
 
@@ -113,7 +113,7 @@ button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
 /* key metrics */
 .score{display:flex;align-items:center;gap:20px;border-radius:20px;padding:18px 20px;background:linear-gradient(135deg,var(--rose-t),var(--card) 70%);border:1px solid var(--line)}
 .ring{position:relative;width:116px;height:116px;flex:none}.ring svg{transform:rotate(-90deg);width:100%;height:100%}
-.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ring b{font:600 32px/1 Prompt}.ring span{font-size:12px;color:var(--mut)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ring b{font:600 32px/1 Prompt}.ring span{font-size:13px;color:var(--mut)}
 .score h3{font:500 20px Prompt;margin:2px 0 6px}
 .meters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .meter{padding:12px 14px}.meter .top{display:flex;flex-direction:column;gap:0;font-size:14px;color:var(--mut)}.meter .top span{order:1}.meter b{order:0;font:500 26px/1.2 Prompt}
@@ -173,7 +173,7 @@ body.locked{overflow:hidden}
 }
 
 /* pictures (pattern on login and home only) */
-body{background:linear-gradient(rgba(252,248,248,.78),rgba(252,248,248,.78)),url(img/pattern.jpg) 0 0/300px auto fixed,var(--bg)}
+body{background:linear-gradient(rgba(252,248,248,.86),rgba(252,248,248,.86)),url(img/pattern.jpg) 0 0/300px auto fixed,var(--bg)}
 @media(prefers-color-scheme:dark){body{background:linear-gradient(rgba(28,22,25,.91),rgba(28,22,25,.91)),url(img/pattern.jpg) 0 0/300px auto fixed,var(--bg)}}
 .lart{padding:0;min-height:520px;position:relative}.lart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lbrand-m img{display:block;width:120px;height:120px;border-radius:50%;object-fit:cover;margin:0 auto 10px}
@@ -193,7 +193,7 @@ body[data-page]:not([data-page=home]){background:var(--bg)}
 .stock-t tbody tr{cursor:pointer}.stock-t tbody tr:hover{background:var(--rose-t)}.stock-t tbody tr:last-child td{border-bottom:0}
 .stock-t .n{text-align:right;font-variant-numeric:tabular-nums}
 .stock-t td button{border:0;background:none;padding:0;font:500 16px Sarabun,sans-serif;color:inherit;text-align:left;cursor:pointer}
-.khint{display:none}@media(min-width:1024px){.khint{display:block;font-size:13.5px;margin:8px 0 0}}
+.khint{display:none}@media(min-width:1024px){.khint{display:block;font-size:14px;margin:8px 0 0}}
 /* phone */
 html{-webkit-text-size-adjust:100%}button,.pick,.chip,nav button,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #cartBar{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--rose);color:#fff;border-radius:99px;padding:6px 6px 6px 20px;box-shadow:0 6px 22px rgba(120,40,64,.35);font-weight:500}
@@ -208,6 +208,9 @@ html{-webkit-text-size-adjust:100%}button,.pick,.chip,nav button,summary{touch-a
 .nophoto{display:grid;place-items:center;height:130px;border:1.5px dashed var(--line);border-radius:var(--r);color:var(--mut)}
 .picbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .btn.danger{background:none;color:var(--red);border:1.5px solid var(--red)}.btn.danger:hover{background:var(--rose-t)}
+#offline{position:fixed;top:0;left:0;right:0;z-index:80;background:var(--ink);color:var(--bg);text-align:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font-size:15px}
+.lnk{border:0;background:none;color:var(--rose);font:500 14px Sarabun,sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0 8px 10px;margin:-6px 0 -6px;min-height:44px}
+.cx{text-decoration:line-through;opacity:.75}
 </style>
 </head>
 <body>
@@ -244,7 +247,7 @@ html{-webkit-text-size-adjust:100%}button,.pick,.chip,nav button,summary{touch-a
   <main class="wrap" id="view"></main>
 </div>
 
-<div id="sheetBg"></div><div id="sheet" role="dialog" aria-modal="true"></div><div id="toast" role="status"></div>
+<div id="sheetBg"></div><div id="sheet" role="dialog" aria-modal="true"></div><div id="toast" role="status"></div><div id="offline" class="hide" role="alert">ออฟไลน์อยู่ ทำรายการไม่ได้จนกว่าจะมีสัญญาณอินเทอร์เน็ต</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -259,6 +262,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const fmt = n => Number(n).toLocaleString('th-TH', {maximumFractionDigits: 2});
 const fdt = s => new Date(s).toLocaleString('th-TH', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok'});
 const fday = s => new Date(s).toLocaleDateString('th-TH', {day:'numeric', month:'short', timeZone:'Asia/Bangkok'});
+const randId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(16).padStart(2, '0')).join('');
+const errText = e => { const m = String(e?.message ?? e ?? ''), c = e?.code;
+  if (!navigator.onLine || /failed to fetch|networkerror|network request|load failed|timeout|timed out|aborted/i.test(m)) return 'เชื่อมต่ออินเทอร์เน็ตไม่ได้ ยังไม่ได้บันทึกรายการ ลองใหม่เมื่อมีสัญญาณ';
+  if (/jwt|expired|not authenticated/i.test(m)) return 'หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่';
+  if (c === '42501' || /row-level security|permission denied/i.test(m)) return 'ไม่มีสิทธิ์ทำรายการนี้';
+  if (c === '23505') return 'ข้อมูลนี้มีอยู่แล้ว';
+  if (/[\u0E00-\u0E7F]/.test(m)) return m;
+  return 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง (' + m.slice(0, 80) + ')'; };
+let cancelled = new Set();
 const TYPE = {OUT:'เบิก', IN:'รับเข้า', ADJUST:'ปรับยอด', NEW:'เพิ่มสินค้า'};
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const IC = {
@@ -285,8 +297,11 @@ async function shrink(file) {
 }
 const cart = { OUT: {who:'', note:'', lines:[]}, IN: {who:'', note:'', lines:[]} };
 
+const syncNet = () => $('#offline').classList.toggle('hide', navigator.onLine);
+addEventListener('online', syncNet); addEventListener('offline', syncNet); document.addEventListener('DOMContentLoaded', syncNet);
 function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2600); }
-function openSheet(html) { $('#sheet').innerHTML = '<div class="grab"></div><div class="sx"><button class="x" id="sx" aria-label="ปิด">×</button></div>' + html; $('#sheetBg').style.display = $('#sheet').style.display = 'block'; $('#sheet').classList.add('open'); document.body.classList.add('locked'); $('#sheet').scrollTop = 0; $('#sx').onclick = closeSheet; $('#sx').focus({preventScroll: true}); }
+function openSheet(html) { if (Date.now() - sheetClosedAt < 300) return; $('#sheet').innerHTML = '<div class="grab"></div><div class="sx"><button class="x" id="sx" aria-label="ปิด">×</button></div>' + html; $('#sheetBg').style.display = $('#sheet').style.display = 'block'; $('#sheet').classList.add('open'); document.body.classList.add('locked'); $('#sheet').scrollTop = 0; $('#sx').onclick = closeSheet; $('#sx').focus({preventScroll: true}); }
+let sheetClosedAt = 0;
 function closeSheet() { $('#sheetBg').style.display = $('#sheet').style.display = 'none'; $('#sheet').classList.remove('open'); document.body.classList.remove('locked'); $('#sheet').innerHTML = ''; }
 $('#sheetBg').onclick = closeSheet;
 document.addEventListener('keydown', e => e.key === 'Escape' && closeSheet());
@@ -353,7 +368,7 @@ async function route() {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === (NAV_OF[t] || t)));
   $('#view').dataset.page = t; document.body.dataset.page = t; $('#view').innerHTML = '<p class="empty">กำลังโหลด…</p>'; $('#view').onclick = null; closeSheet(); scrollTo(0, 0);
   try { const { data, error } = await sb.from('v_item_status').select('*').order('code'); if (error) throw error; setItems(data); await PAGES[t](); }
-  catch (e) { $('#view').innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+  catch (e) { $('#view').innerHTML = `<div class="note bad">${esc(errText(e))}</div>`; }
 }
 const go = t => location.hash = '#/' + t;
 
@@ -363,6 +378,7 @@ async function home() {
   const [{ data: days }, { data: recent }] = await Promise.all([
     sb.from('v_daily').select('*').gte('day', since).order('day'),
     sb.from('movements').select('*, items(name,unit)').in('type',['OUT','IN','ADJUST']).order('ts', {ascending:false}).limit(6)]);
+  cancelled = new Set((recent || []).filter(m => m.ref_id != null).map(m => m.ref_id));
   const low = items.filter(i => i.low), today = new Date().toLocaleDateString('sv', {timeZone:'Asia/Bangkok'});
   const td = (days||[]).find(d => d.day === today) || {out_count:0, in_count:0};
   const max = Math.max(1, ...(days||[]).map(d => Math.max(+d.out_qty, +d.in_qty)));
@@ -407,10 +423,11 @@ async function home() {
     <div class="card">${(recent||[]).map(m => moveRow(m)).join('') || '<p class="empty">ยังไม่มีรายการ</p>'}</div></section></div>`;
   $('#view').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { const [pg, f] = b.dataset.g.split('?'); stockFilter = f || ''; go(pg); } };
 }
-function moveRow(m) {
+function moveRow(m, canCancel) {
   const cls = m.type === 'OUT' ? '' : m.type === 'IN' ? 'ok' : 'warn';
   const q = m.type === 'ADJUST' ? (m.qty > 0 ? '+' : '') + fmt(m.qty) : fmt(m.qty);
-  return `<div class="row"><div class="grow"><div class="t">${esc(m.items?.name ?? m.code)}</div><div class="s">${fdt(m.ts)} · ${esc(m.note || m.actor)}</div></div><div style="text-align:right"><span class="pill ${cls}">${TYPE[m.type]} ${q}</span><div class="s">${esc(m.items?.unit ?? '')}${m.balance_after == null ? '' : ' · คงเหลือ ' + fmt(m.balance_after)}</div></div></div>`;
+  const cx = cancelled.has(m.id), rev = m.ref_id != null, can = canCancel && me.role === 'admin' && !cx && !rev && m.type !== 'NEW';
+  return `<div class="row"><div class="grow"><div class="t ${cx ? 'cx' : ''}">${esc(m.items?.name ?? m.code)}</div><div class="s">${fdt(m.ts)} · ${esc(m.note || m.actor)}</div></div><div style="text-align:right"><span class="pill ${cx || rev ? 'warn' : cls}">${rev ? 'ยกเลิก ' : ''}${TYPE[m.type]} ${q}</span><div class="s">${esc(m.items?.unit ?? '')}${m.balance_after == null ? '' : ' · คงเหลือ ' + fmt(m.balance_after)}</div>${cx ? '<div class="s">ยกเลิกแล้ว</div>' : ''}${can ? `<button class="lnk" data-cancel="${m.id}">ยกเลิกรายการ</button>` : ''}</div></div>`;
 }
 
 /* ---------- withdraw / receive (basket) ---------- */
@@ -449,11 +466,12 @@ async function moveForm(type, root) {
   const isBad = () => S.lines.some(l => !(l.qty > 0) || (out && l.qty > +find(l.code).qty));
   const info = l => { const i = find(l.code), over = out && l.qty > +i.qty;
     return `<div class="t">${esc(i.name)}</div><div class="s">${esc(i.code)} · มี ${fmt(i.qty)} ${esc(i.unit)}${over ? '' : ' → ' + fmt(+i.qty + (out ? -l.qty : +l.qty)) + ' หลัง' + (out ? 'เบิก' : 'รับ')}</div>${over ? `<div class="err">มีไม่พอ เหลือ ${fmt(i.qty)} ${esc(i.unit)}</div>` : ''}`; };
-  let seen = false;
+  let seen = false, busy = false;
   const updBar = () => { const bar = q$('#cartBar'); if (!bar) return; const k = S.lines.length;
     bar.classList.toggle('hide', !k || seen);
     bar.innerHTML = `<span>เลือกแล้ว ${k} รายการ</span><button type="button" id="goCart">${out ? 'ไปยืนยันเบิก' : 'ไปยืนยันรับเข้า'} ↓</button>`; };
   const drawCart = () => {
+    S.key = null;
     q$('#cartBox').innerHTML = S.lines.length ? `<div class="card"><h3 style="margin:0 0 4px;font-weight:500">รายการที่เลือก (${S.lines.length})</h3>${S.lines.map(l => { return `<div class="row" style="align-items:flex-start"><div class="grow" data-info="${esc(l.code)}">${info(l)}</div>
         <div class="stepper"><button data-dec="${esc(l.code)}" aria-label="ลดจำนวน">−</button><input type="number" inputmode="decimal" min="0" step="any" value="${l.qty}" data-set="${esc(l.code)}" aria-label="จำนวน"><button data-inc="${esc(l.code)}" aria-label="เพิ่มจำนวน">+</button></div>
         <button class="x" data-rm="${esc(l.code)}" aria-label="เอาออก">×</button></div>`; }).join('')}
@@ -479,17 +497,23 @@ async function moveForm(type, root) {
     else if (d.inc || d.dec) { const l = S.lines.find(x => x.code === (d.inc || d.dec)); l.qty = Math.max(0, +l.qty + (d.inc ? 1 : -1)); drawCart(); }
     else if (d.rm) { S.lines = S.lines.filter(x => x.code !== d.rm); drawRes(); drawCart(); }
     else if (t.id === 'submit') submit(); };
-  q$('#body').oninput = e => { const c = e.target.dataset.set; if (!c) return; const l = S.lines.find(x => x.code === c); l.qty = parseFloat(e.target.value) || 0;
+  q$('#body').oninput = e => { const c = e.target.dataset.set; if (!c) return; S.key = null; const l = S.lines.find(x => x.code === c); l.qty = parseFloat(e.target.value) || 0;
     e.target.closest('.row').querySelector('[data-info]').innerHTML = info(l); q$('#submit').disabled = isBad(); };
   async function submit() {
     if (out && !S.who.trim()) { q$('#msg').innerHTML = '<div class="note bad">กรอกชื่อผู้เบิกก่อน</div>'; who.focus(); return; }
-    q$('#submit').disabled = true;
+    if (busy) return;
+    const say = h => { const m = q$('#msg'); if (m) m.innerHTML = h; };
+    if (!navigator.onLine) return say('<div class="note bad">ออฟไลน์อยู่ ยังไม่ได้บันทึกรายการ ลองใหม่เมื่อมีสัญญาณ</div>');
+    busy = true; const btn = q$('#submit'), label = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังบันทึก… อย่ากดซ้ำ';
+    const slow = setTimeout(() => say('<div class="note">ใช้เวลานานกว่าปกติ รอสักครู่ อย่ากดซ้ำ</div>'), 8000);
     const person = [S.who.trim(), S.note.trim()].filter(Boolean).join(' · ');
-    const rows = S.lines.map(l => ({ type, code: l.code, qty: l.qty, actor: me.display_name, dept: find(l.code).category, note: person }));
-    const { error } = await sb.from('movements').insert(rows);
-    if (error) { q$('#msg').innerHTML = `<div class="note bad">${esc(error.message)}</div>`; q$('#submit').disabled = false; return; }
+    S.key ||= randId();   // same key on retry: a repeat after a lost reply is ignored by the database
+    const rows = S.lines.map(l => ({ type, code: l.code, qty: l.qty, actor: me.display_name, dept: find(l.code).category, note: person, req_key: `${S.key}:${l.code}:${l.qty}` }));
+    let error; try { ({ error } = await sb.from('movements').insert(rows)); } catch (e) { error = e; }
+    clearTimeout(slow); busy = false;
+    if (error && !(error.code === '23505' && /movements_req_key_idx/.test(error.message || ''))) { say(`<div class="note bad">${esc(errText(error))}</div>`); btn.disabled = false; btn.textContent = label; return; }
     const done = S.lines.map(l => ({...find(l.code), n: l.qty})); 
-    const { data: fresh } = await sb.from('v_item_status').select('*').order('code'); if (fresh) setItems(fresh); S.who = ''; S.note = ''; S.lines = [];
+    const { data: fresh } = await sb.from('v_item_status').select('*').order('code'); if (fresh) setItems(fresh); S.who = ''; S.note = ''; S.lines = []; S.key = null;
     root.innerHTML = `<div class="card done"><img class="face" src="img/face.jpg" alt=""><h1>${out ? 'เบิกเรียบร้อย' : 'รับเข้าเรียบร้อย'}</h1><p class="sub">บันทึก ${done.length} รายการแล้ว</p>
       <div style="text-align:left;margin:16px 0">${done.map(d => `<div class="row"><div class="grow t">${esc(d.name)}</div><span class="num">${out ? '−' : '+'}${fmt(d.n)} ${esc(d.unit)}</span></div>`).join('')}</div>
       <div class="stack"><button class="btn" id="again">${out ? 'เบิกอีกครั้ง' : 'รับเข้าอีกครั้ง'}</button><button class="btn ghost" id="hm">กลับหน้าหลัก</button></div></div>`;
@@ -534,7 +558,7 @@ function itemSheet(it) {
   if (it && !it.active) {
     openSheet(`<h1>${esc(it.name)}</h1><p class="sub">${esc(it.code)} · ลบแล้ว</p><div class="stack" style="margin-top:16px"><div id="msg"></div><button class="btn" id="restore">กู้คืนสินค้านี้</button></div>`);
     $('#restore').onclick = async () => { const { error } = await sb.from('items').update({ active: true, updated_at: new Date().toISOString() }).eq('code', it.code);
-      if (error) return $('#msg').innerHTML = `<div class="note bad">${esc(error.message)}</div>`; toast('กู้คืนแล้ว'); route(); };
+      if (error) return $('#msg').innerHTML = `<div class="note bad">${esc(errText(error))}</div>`; toast('กู้คืนแล้ว'); sheetClosedAt = Date.now(); route(); };
     return;
   }
   it ||= {code:'', name:'', qty:0, unit:'', min_qty:0, category:''};
@@ -565,7 +589,7 @@ function itemSheet(it) {
   if (!n) $('#del').onclick = async () => { const b = $('#del');
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'กดอีกครั้งเพื่อยืนยันการลบ'; return $('#msg').innerHTML = '<div class="note bad">สินค้าจะหายจากรายการเบิกและสต็อก ประวัติยังอยู่ และกู้คืนได้ที่ตัวกรอง “ที่ลบแล้ว”</div>'; }
     b.disabled = true; const { error } = await sb.from('items').update({ active: false, updated_at: new Date().toISOString() }).eq('code', it.code);
-    if (error) { b.disabled = false; return $('#msg').innerHTML = `<div class="note bad">${esc(error.message)}</div>`; } toast('ลบแล้ว'); route(); };
+    if (error) { b.disabled = false; return $('#msg').innerHTML = `<div class="note bad">${esc(errText(error))}</div>`; } toast('ลบแล้ว'); sheetClosedAt = Date.now(); route(); };
   $('#save').onclick = async () => {
     const say = (k, t) => $('#msg').innerHTML = `<div class="note ${k}">${esc(t)}</div>`;
     const row = { name: $('#name').value.trim(), unit: $('#unit').value.trim(), min_qty: +$('#min').value || 0, category: $('#cat').value.trim() };
@@ -577,7 +601,7 @@ function itemSheet(it) {
     $('#save').disabled = true; let r, up = '';
     if (blob) { up = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('') + '.jpg';
       const u = await sb.storage.from('item-images').upload(up, blob, { contentType: 'image/jpeg' });
-      if (u.error) { $('#save').disabled = false; return say('bad', 'อัปโหลดรูปไม่สำเร็จ: ' + u.error.message); }
+      if (u.error) { $('#save').disabled = false; return say('bad', 'อัปโหลดรูปไม่สำเร็จ: ' + errText(u.error)); }
       row.image_path = up; }
     else if (drop) row.image_path = null;
     // after the item row is written: remove the replaced file, or the unused upload if it failed
@@ -591,8 +615,8 @@ function itemSheet(it) {
       r = await sb.from('items').update({ ...row, updated_at: new Date().toISOString() }).eq('code', it.code); await tidy(!!r.error);
       const nq = $('#newq').value; if (!r.error && nq !== '') {
         r = await sb.rpc('set_stock', { p_code: it.code, p_new_qty: +nq, p_note: $('#why').value.trim() }); } }
-    if (r.error) { $('#save').disabled = false; return say('bad', r.error.message); }
-    toast('บันทึกแล้ว'); route();
+    if (r.error) { $('#save').disabled = false; return say('bad', errText(r.error)); }
+    toast('บันทึกแล้ว'); sheetClosedAt = Date.now(); route();
   };
 }
 
@@ -604,7 +628,7 @@ async function more() {
     <div class="card form" style="margin-top:14px"><label>เปลี่ยนรหัสผ่าน<input id="np" type="password" autocomplete="new-password" placeholder="รหัสผ่านใหม่ อย่างน้อย 6 ตัวอักษร"></label><button class="btn soft" id="chpw">บันทึกรหัสผ่านใหม่</button></div>
     <div class="stack" style="margin-top:18px"><p class="sub">เข้าสู่ระบบเป็น ${esc(me.display_name)} (${admin ? 'ผู้ดูแล' : 'พนักงาน'})</p><button class="btn ghost" id="lo">ออกจากระบบ</button></div>`;
   $('#chpw').onclick = async () => { const v = $('#np').value; if (v.length < 6) return toast('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
-    const { error } = await sb.auth.updateUser({ password: v }); if (error) return toast(error.message); $('#np').value = ''; toast('เปลี่ยนรหัสผ่านแล้ว'); };
+    const { error } = await sb.auth.updateUser({ password: v }); if (error) return toast(errText(error)); $('#np').value = ''; toast('เปลี่ยนรหัสผ่านแล้ว'); };
   $('#lo').onclick = logout; $('#view').onclick = e => { const b = e.target.closest('[data-g]'); if (b) go(b.dataset.g); };
 }
 
@@ -615,13 +639,34 @@ async function hist() {
     <div class="chips" id="chips" style="margin-top:10px">${[['','ทั้งหมด'],['OUT','เบิก'],['IN','รับเข้า'],['ADJUST','ปรับยอด']].map(c => `<button class="chip ${c[0]===''?'on':''}" data-t="${c[0]}">${c[1]}</button>`).join('')}</div>
     <div class="card" id="list"></div><div class="stack" style="margin-top:12px"><button class="btn soft" id="csv">ดาวน์โหลดเป็นไฟล์ Excel (CSV)</button></div>`;
   const draw = () => { const t = text.toLowerCase(); const v = rows.filter(m => !t || `${m.code} ${m.items?.name} ${m.note} ${m.actor}`.toLowerCase().includes(t));
-    $('#list').innerHTML = (v.slice(0, 120).map(moveRow).join('') || '<p class="empty">ไม่พบรายการ</p>') + (v.length > 120 ? `<p class="sub" style="text-align:center">แสดง 120 จาก ${v.length} รายการ ใช้ค้นหาเพื่อกรอง</p>` : ''); };
+    $('#list').innerHTML = (v.slice(0, 120).map(m => moveRow(m, true)).join('') || '<p class="empty">ไม่พบรายการ</p>') + (v.length > 120 ? `<p class="sub" style="text-align:center">แสดง 120 จาก ${v.length} รายการ ใช้ค้นหาเพื่อกรอง</p>` : ''); };
   const load = async () => { let q = sb.from('movements').select('*, items(name,unit)').order('ts', {ascending:false}).limit(600); if (type) q = q.eq('type', type);
-    const { data, error } = await q; if (error) return $('#list').innerHTML = `<div class="note bad">${esc(error.message)}</div>`; rows = data; draw(); };
+    const { data, error } = await q; if (error) return $('#list').innerHTML = `<div class="note bad">${esc(errText(error))}</div>`; rows = data; draw(); };
+  { const { data: cx } = await sb.from('movements').select('ref_id').not('ref_id', 'is', null); cancelled = new Set((cx || []).map(r => r.ref_id)); }
   $('#f').oninput = e => { text = e.target.value.trim(); draw(); };
+  $('#list').onclick = e => { const b = e.target.closest('[data-cancel]'); if (b) cancelSheet(rows.find(m => String(m.id) === b.dataset.cancel)); };
   $('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; type = b.dataset.t; document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', c === b)); load(); };
-  $('#csv').onclick = () => download('ประวัติ.csv', [['เวลา','ประเภท','รหัส','รายการ','จำนวน','คงเหลือ','ผู้บันทึก','หมวด','ผู้เบิก/หมายเหตุ'], ...rows.map(m => [fdt(m.ts), TYPE[m.type], m.code, m.items?.name, m.qty, m.balance_after, m.actor, m.dept, m.note])]);
+  $('#csv').onclick = () => download('ประวัติ.csv', [['เวลา','ประเภท','รหัส','รายการ','จำนวน','คงเหลือ','ผู้บันทึก','หมวด','ผู้เบิก/หมายเหตุ','สถานะ'], ...rows.map(m => [fdt(m.ts), TYPE[m.type], m.code, m.items?.name, m.qty, m.balance_after, m.actor, m.dept, m.note, cancelled.has(m.id) ? 'ยกเลิกแล้ว' : m.ref_id != null ? 'รายการยกเลิก' : ''])]);
   load();
+}
+function cancelSheet(m) {
+  if (!m) return;
+  const u = esc(m.items?.unit ?? ''), n = fmt(Math.abs(m.qty));
+  const effect = m.type === 'OUT' ? `ยอดคงเหลือจะเพิ่มกลับ ${n} ${u}` : m.type === 'IN' ? `ยอดคงเหลือจะลดลง ${n} ${u}` : `ยอดคงเหลือจะปรับกลับ ${m.qty > 0 ? '−' : '+'}${n} ${u}`;
+  openSheet(`<h1>ยกเลิกรายการ${TYPE[m.type]}</h1><p class="sub">${esc(m.items?.name ?? m.code)} · ${fdt(m.ts)} · ${TYPE[m.type]} ${fmt(m.qty)} ${u}</p>
+    <div class="card" style="margin:14px 0">${effect}<p class="sub" style="margin:6px 0 0">ประวัติเดิมยังอยู่ และจะมีรายการยกเลิกเพิ่มเข้ามา</p></div>
+    <div class="form"><label>เหตุผลที่ยกเลิก<input id="why" placeholder="เช่น กดเบิกผิดตัว" autocomplete="off"></label><div id="msg"></div>
+    <button class="btn" id="cxgo">ยืนยันยกเลิกรายการ</button><button class="btn ghost" id="no">ไม่ยกเลิก</button></div>`);
+  $('#no').onclick = closeSheet; let busy = false;
+  $('#cxgo').onclick = async () => {
+    const why = $('#why').value.trim(), say = t => $('#msg').innerHTML = `<div class="note bad">${esc(t)}</div>`;
+    if (!why) return say('บอกเหตุผลที่ยกเลิกด้วย');
+    if (busy) return; if (!navigator.onLine) return say('ออฟไลน์อยู่ ยังไม่ได้ยกเลิก ลองใหม่เมื่อมีสัญญาณ');
+    busy = true; $('#cxgo').disabled = true; $('#cxgo').textContent = 'กำลังยกเลิก…';
+    let error; try { ({ error } = await sb.rpc('cancel_movement', { p_id: m.id, p_reason: why })); } catch (e) { error = e; }
+    busy = false;
+    if (error) { $('#cxgo').disabled = false; $('#cxgo').textContent = 'ยืนยันยกเลิกรายการ'; return say(errText(error)); }
+    toast('ยกเลิกรายการแล้ว'); sheetClosedAt = Date.now(); route(); };
 }
 function download(name, rows) {
   const csv = '﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -659,7 +704,7 @@ async function users() {
     ${u.id === me.id ? '<span class="pill ok">คุณ</span>' : `<button class="btn sm ${u.active ? 'ghost' : ''}" data-a="${u.id}" data-v="${!u.active}">${u.active ? 'ระงับ' : 'อนุมัติ'}</button>`}</div>`).join('')}</div>`;
   $('#view').onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return;
     const { error } = await sb.from('profiles').update({ active: b.dataset.v === 'true' }).eq('id', b.dataset.a);
-    if (error) toast(error.message); else { toast(b.dataset.v === 'true' ? 'อนุมัติแล้ว' : 'ระงับแล้ว'); users(); } };
+    if (error) toast(errText(error)); else { toast(b.dataset.v === 'true' ? 'อนุมัติแล้ว' : 'ระงับแล้ว'); users(); } };
 }
 
 boot();

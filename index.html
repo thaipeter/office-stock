@@ -190,6 +190,14 @@ body[data-page]:not([data-page=home]){background:var(--bg)}
 .stock-t .n{text-align:right;font-variant-numeric:tabular-nums}
 .stock-t td button{border:0;background:none;padding:0;font:500 16px Sarabun,sans-serif;color:inherit;text-align:left;cursor:pointer}
 .khint{display:none}@media(min-width:1024px){.khint{display:block;font-size:13.5px;margin:8px 0 0}}
+/* item pictures */
+.thumb{width:48px;height:48px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);object-fit:cover;display:grid;place-items:center;color:var(--mut)}
+.thumb svg{width:22px;height:22px;opacity:.6}
+.stock-t .thumb{width:40px;height:40px}.stock-t td.pic{width:48px;padding-right:0}
+.photo{width:100%;max-height:260px;object-fit:contain;border-radius:var(--r);border:1px solid var(--line);background:var(--card);display:block}
+.nophoto{display:grid;place-items:center;height:130px;border:1.5px dashed var(--line);border-radius:var(--r);color:var(--mut)}
+.picbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn.danger{background:none;color:var(--red);border:1.5px solid var(--red)}.btn.danger:hover{background:var(--rose-t)}
 </style>
 </head>
 <body>
@@ -255,7 +263,16 @@ const IC = {
 const NAV = [['home','หน้าหลัก',IC.home],['out','เบิกของ',IC.out],['in','รับของเข้า',IC.in],['stock','สต็อก',IC.box],['more','เพิ่มเติม',IC.more]];
 const NAV_OF = {hist:'more', sum:'more', users:'more'};
 
-let me = null, items = [], mode = 'in';
+let me = null, items = [], gone = [], mode = 'in';
+const imgUrl = path => sb.storage.from('item-images').getPublicUrl(path).data.publicUrl;
+const thumb = i => i.image_path ? `<img class="thumb" src="${esc(imgUrl(i.image_path))}" alt="" loading="lazy">` : `<span class="thumb">${IC.box}</span>`;
+const setItems = all => { items = all.filter(i => i.active); gone = all.filter(i => !i.active); };
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement('canvas'), {width: Math.round(bmp.width * k), height: Math.round(bmp.height * k)});
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('แปลงรูปไม่สำเร็จ')), 'image/jpeg', .82));
+}
 const cart = { OUT: {who:'', note:'', lines:[]}, IN: {who:'', note:'', lines:[]} };
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2600); }
@@ -325,7 +342,7 @@ async function route() {
   let t = location.hash.replace('#/', '') || 'home'; if (!PAGES[t]) t = 'home';
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === (NAV_OF[t] || t)));
   $('#view').dataset.page = t; document.body.dataset.page = t; $('#view').innerHTML = '<p class="empty">กำลังโหลด…</p>'; $('#view').onclick = null; closeSheet(); scrollTo(0, 0);
-  try { const { data, error } = await sb.from('v_item_status').select('*').order('code'); if (error) throw error; items = data; await PAGES[t](); }
+  try { const { data, error } = await sb.from('v_item_status').select('*').order('code'); if (error) throw error; setItems(data); await PAGES[t](); }
   catch (e) { $('#view').innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
 }
 const go = t => location.hash = '#/' + t;
@@ -392,6 +409,7 @@ async function moveForm(type, root) {
   const out = type === 'OUT', S = cart[type];
   const find = c => items.find(i => i.code === c);
   let sugg = [];
+  S.lines = S.lines.filter(l => find(l.code));
   if (out) { const { data } = await sb.from('v_monthly_by_item').select('code,out_qty'); const t = {}; (data||[]).forEach(r => t[r.code] = (t[r.code]||0) + +r.out_qty);
     sugg = Object.entries(t).sort((a,b) => b[1]-a[1]).map(e => find(e[0])).filter(Boolean).slice(0,6); }
   else sugg = items.filter(i => i.low).slice(0,6);
@@ -415,7 +433,7 @@ async function moveForm(type, root) {
     const list = q ? matches(q) : sugg;
     q$('#res').innerHTML = (q ? '' : `<p class="sub" style="margin:12px 0 0">${out ? 'เบิกบ่อย' : 'ใกล้หมด ควรรับเข้า'}</p>`)
       + (list.map(i => { const inC = S.lines.some(l => l.code === i.code), dis = out && +i.qty <= 0;
-        return `<button class="pick" data-add="${esc(i.code)}" ${dis || inC ? 'disabled' : ''}><div class="grow" style="flex:1;min-width:0"><div class="t" style="font-weight:500">${esc(i.name)}</div><div class="s sub">${esc(i.code)} · ${esc(i.category)}</div></div>
+        return `<button class="pick" data-add="${esc(i.code)}" ${dis || inC ? 'disabled' : ''}>${thumb(i)}<div class="grow" style="flex:1;min-width:0"><div class="t" style="font-weight:500">${esc(i.name)}</div><div class="s sub">${esc(i.code)} · ${esc(i.category)}</div></div>
           <span class="pill ${dis ? '' : 'ok'}">${inC ? 'เลือกแล้ว' : dis ? 'หมด' : 'เหลือ ' + fmt(i.qty) + ' ' + esc(i.unit)}</span></button>`; }).join('') || '<p class="empty">ไม่พบสินค้า</p>'); };
   const isBad = () => S.lines.some(l => !(l.qty > 0) || (out && l.qty > +find(l.code).qty));
   const info = l => { const i = find(l.code), over = out && l.qty > +i.qty;
@@ -454,7 +472,7 @@ async function moveForm(type, root) {
     const { error } = await sb.from('movements').insert(rows);
     if (error) { q$('#msg').innerHTML = `<div class="note bad">${esc(error.message)}</div>`; q$('#submit').disabled = false; return; }
     const done = S.lines.map(l => ({...find(l.code), n: l.qty})); 
-    const { data: fresh } = await sb.from('v_item_status').select('*').order('code'); if (fresh) items = fresh; S.who = ''; S.note = ''; S.lines = [];
+    const { data: fresh } = await sb.from('v_item_status').select('*').order('code'); if (fresh) setItems(fresh); S.who = ''; S.note = ''; S.lines = [];
     root.innerHTML = `<div class="card done"><img class="face" src="img/face.jpg" alt=""><h1>${out ? 'เบิกเรียบร้อย' : 'รับเข้าเรียบร้อย'}</h1><p class="sub">บันทึก ${done.length} รายการแล้ว</p>
       <div style="text-align:left;margin:16px 0">${done.map(d => `<div class="row"><div class="grow t">${esc(d.name)}</div><span class="num">${out ? '−' : '+'}${fmt(d.n)} ${esc(d.unit)}</span></div>`).join('')}</div>
       <div class="stack"><button class="btn" id="again">${out ? 'เบิกอีกครั้ง' : 'รับเข้าอีกครั้ง'}</button><button class="btn ghost" id="hm">กลับหน้าหลัก</button></div></div>`;
@@ -467,56 +485,92 @@ const WIDE = matchMedia('(min-width:1024px)');
 const COLS = [['code','รหัส'],['name','ชื่อสินค้า'],['category','หมวด'],['qty','คงเหลือ',1],['min_qty','ขั้นต่ำ',1]];
 async function stock() {
   const admin = me.role === 'admin', cats = [...new Set(items.map(i => i.category))];
-  let cat = '', low = stockFilter === 'low', zero = stockFilter === 'zero'; stockFilter = '';
+  let cat = '', del = false, low = stockFilter === 'low', zero = stockFilter === 'zero'; stockFilter = '';
   $('#view').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h1>สต็อก</h1><p class="sub">${items.length} รายการ</p></div>${admin ? '<button class="btn sm" id="add" style="flex:none">+ เพิ่มสินค้า</button>' : ''}</div>
     <div class="search" style="margin-top:14px">${IC.search}<input id="f" placeholder="ค้นหาชื่อหรือรหัสสินค้า" autocomplete="off"></div>
     <div class="chips" id="chips" style="margin-top:10px"></div><div class="card" id="list"></div>`;
   const sort = {key: 'code', dir: 1};
   const draw = () => {
-    $('#chips').innerHTML = [['','ทั้งหมด'], ...cats.map(c => [c, c])].map(c => `<button class="chip ${!low && !zero && cat === c[0] ? 'on' : ''}" data-c="${esc(c[0])}">${esc(c[1])}</button>`).join('')
-      + `<button class="chip ${low ? 'on' : ''}" data-low="1">ใกล้หมด (${items.filter(i => i.low).length})</button><button class="chip ${zero ? 'on' : ''}" data-zero="1">หมดแล้ว (${items.filter(i => +i.qty === 0 && +i.min_qty > 0).length})</button>`;
+    $('#chips').innerHTML = [['','ทั้งหมด'], ...cats.map(c => [c, c])].map(c => `<button class="chip ${!del && !low && !zero && cat === c[0] ? 'on' : ''}" data-c="${esc(c[0])}">${esc(c[1])}</button>`).join('')
+      + `<button class="chip ${low ? 'on' : ''}" data-low="1">ใกล้หมด (${items.filter(i => i.low).length})</button><button class="chip ${zero ? 'on' : ''}" data-zero="1">หมดแล้ว (${items.filter(i => +i.qty === 0 && +i.min_qty > 0).length})</button>` + (admin && gone.length ? `<button class="chip ${del ? 'on' : ''}" data-del="1">ที่ลบแล้ว (${gone.length})</button>` : '');
     const f = $('#f').value.trim().toLowerCase();
-    const rows = items.filter(i => (!low || i.low) && (!zero || (+i.qty === 0 && +i.min_qty > 0)) && (!cat || i.category === cat) && `${i.code} ${i.name}`.toLowerCase().includes(f));
+    const rows = (del ? gone : items).filter(i => (!low || i.low) && (!zero || (+i.qty === 0 && +i.min_qty > 0)) && (!cat || i.category === cat) && `${i.code} ${i.name}`.toLowerCase().includes(f));
     if (WIDE.matches && rows.length) {
       const num = COLS.find(c => c[0] === sort.key)[2];
       rows.sort((a, b) => sort.dir * (num ? a[sort.key] - b[sort.key] : String(a[sort.key]).localeCompare(String(b[sort.key]), 'th', {numeric: true})));
-      $('#list').innerHTML = `<table class="stock-t"><thead><tr>${COLS.map(c => `<th class="${c[2] ? 'n' : ''}" ${sort.key === c[0] ? `aria-sort="${sort.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-s="${c[0]}">${c[1]}${sort.key === c[0] ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}<th></th></tr></thead><tbody>${rows.map(i => `<tr data-i="${esc(i.code)}"><td class="sub">${esc(i.code)}</td><td><button>${esc(i.name)}</button></td><td class="sub">${esc(i.category)}</td><td class="n"><span class="num" style="color:${i.low ? 'var(--rose)' : 'var(--ink)'}">${fmt(i.qty)}</span> <span class="sub">${esc(i.unit)}</span></td><td class="n sub">${fmt(i.min_qty)}</td><td>${i.low ? '<span class="pill">ใกล้หมด</span>' : ''}</td></tr>`).join('')}</tbody></table>`;
+      $('#list').innerHTML = `<table class="stock-t"><thead><tr><th><span class="sub" style="font-size:14px">รูป</span></th>${COLS.map(c => `<th class="${c[2] ? 'n' : ''}" ${sort.key === c[0] ? `aria-sort="${sort.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-s="${c[0]}">${c[1]}${sort.key === c[0] ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}<th></th></tr></thead><tbody>${rows.map(i => `<tr data-i="${esc(i.code)}"><td class="pic">${thumb(i)}</td><td class="sub">${esc(i.code)}</td><td><button>${esc(i.name)}</button></td><td class="sub">${esc(i.category)}</td><td class="n"><span class="num" style="color:${i.low ? 'var(--rose)' : 'var(--ink)'}">${fmt(i.qty)}</span> <span class="sub">${esc(i.unit)}</span></td><td class="n sub">${fmt(i.min_qty)}</td><td>${i.low ? '<span class="pill">ใกล้หมด</span>' : ''}</td></tr>`).join('')}</tbody></table>`;
       return;
     }
-    $('#list').innerHTML = rows.map(i => `<button class="pick" data-i="${esc(i.code)}"><div style="flex:1;min-width:0"><div class="t" style="font-weight:500">${esc(i.name)}</div><div class="sub" style="font-size:14px">${esc(i.code)} · ${esc(i.category)}</div></div>
+    $('#list').innerHTML = rows.map(i => `<button class="pick" data-i="${esc(i.code)}">${thumb(i)}<div style="flex:1;min-width:0"><div class="t" style="font-weight:500">${esc(i.name)}</div><div class="sub" style="font-size:14px">${esc(i.code)} · ${esc(i.category)}</div></div>
       <div style="text-align:right"><span class="num" style="font-size:20px;color:${i.low ? 'var(--rose)' : 'var(--ink)'}">${fmt(i.qty)}</span> <span class="sub" style="font-size:14px">${esc(i.unit)}</span>${i.low ? '<div><span class="pill">ใกล้หมด</span></div>' : ''}</div></button>`).join('') || '<p class="empty">ไม่พบสินค้า</p>'; };
   draw(); $('#f').oninput = draw;
   WIDE.onchange = () => $('#view').dataset.page === 'stock' && $('#list') && draw();
-  $('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.low) { low = !low; zero = false; } else if (b.dataset.zero) { zero = !zero; low = false; } else { low = zero = false; cat = b.dataset.c; } draw(); };
+  $('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.del) { del = !del; low = zero = false; cat = ''; draw(); return; }
+    del = false; if (b.dataset.low) { low = !low; zero = false; } else if (b.dataset.zero) { zero = !zero; low = false; } else { low = zero = false; cat = b.dataset.c; } draw(); };
   $('#list').onclick = e => { const h = e.target.closest('[data-s]'); if (h) { sort.dir = sort.key === h.dataset.s ? -sort.dir : 1; sort.key = h.dataset.s; draw(); $(`[data-s="${sort.key}"]`).focus(); return; }
-    const b = e.target.closest('[data-i]'); if (b) itemSheet(items.find(i => i.code === b.dataset.i)); };
+    const b = e.target.closest('[data-i]'); if (b) itemSheet([...items, ...gone].find(i => i.code === b.dataset.i)); };
   if (admin) $('#add').onclick = () => itemSheet(null);
 }
 function itemSheet(it) {
   const admin = me.role === 'admin', n = !it;
-  if (!admin) return openSheet(`<h1>${esc(it.name)}</h1><p class="sub">${esc(it.code)} · ${esc(it.category)}</p><div class="card" style="margin:16px 0"><span class="num" style="font-size:32px">${fmt(it.qty)}</span> ${esc(it.unit)}<p class="sub">จุดสั่งซื้อขั้นต่ำ ${fmt(it.min_qty)}${it.last_out ? ' · เบิกล่าสุด ' + fday(it.last_out) : ''}</p></div><button class="btn ghost" onclick="closeSheet()">ปิด</button>`);
+  if (!admin) return openSheet(`<h1>${esc(it.name)}</h1><p class="sub">${esc(it.code)} · ${esc(it.category)}</p>${it.image_path ? `<img class="photo" style="margin-top:12px" src="${esc(imgUrl(it.image_path))}" alt="${esc(it.name)}">` : ''}<div class="card" style="margin:16px 0"><span class="num" style="font-size:32px">${fmt(it.qty)}</span> ${esc(it.unit)}<p class="sub">จุดสั่งซื้อขั้นต่ำ ${fmt(it.min_qty)}${it.last_out ? ' · เบิกล่าสุด ' + fday(it.last_out) : ''}</p></div><button class="btn ghost" onclick="closeSheet()">ปิด</button>`);
+  if (it && !it.active) {
+    openSheet(`<h1>${esc(it.name)}</h1><p class="sub">${esc(it.code)} · ลบแล้ว</p><div class="stack" style="margin-top:16px"><div id="msg"></div><button class="btn" id="restore">กู้คืนสินค้านี้</button></div>`);
+    $('#restore').onclick = async () => { const { error } = await sb.from('items').update({ active: true, updated_at: new Date().toISOString() }).eq('code', it.code);
+      if (error) return $('#msg').innerHTML = `<div class="note bad">${esc(error.message)}</div>`; toast('กู้คืนแล้ว'); route(); };
+    return;
+  }
   it ||= {code:'', name:'', qty:0, unit:'', min_qty:0, category:''};
   openSheet(`<h1>${n ? 'เพิ่มสินค้าใหม่' : esc(it.name)}</h1>${n ? '' : `<p class="sub">${esc(it.code)} · ${esc(it.category)}</p>`}
     <div class="form" style="margin-top:14px">
+      <div><div id="prev"></div><div class="picbtns"><button type="button" class="btn soft sm" id="pick"></button><button type="button" class="btn ghost sm" id="unpic">ลบรูป</button></div><input type="file" id="file" accept="image/*" hidden></div>
       ${n ? `<label>รหัสสินค้า<input id="code" placeholder="เช่น A-043"></label>` : `<div class="card"><label>นับของแล้วเหลือเท่าไร (ตอนนี้ ${fmt(it.qty)} ${esc(it.unit)})<input id="newq" type="number" inputmode="decimal" step="any" placeholder="ใส่จำนวนที่นับได้"></label>
         <label style="margin-top:10px">เหตุผลที่ปรับ<input id="why" placeholder="เช่น นับสต็อกประจำเดือน"></label></div>`}
       <label>ชื่อสินค้า<input id="name" value="${esc(it.name)}"></label>
       <div class="two"><label>หน่วย<input id="unit" value="${esc(it.unit)}" placeholder="แพ็ค, ชิ้น"></label><label>เตือนเมื่อเหลือไม่เกิน<input id="min" type="number" inputmode="decimal" step="any" value="${it.min_qty}"></label></div>
       <label>หมวดหมู่<input id="cat" value="${esc(it.category)}" list="cats"></label><datalist id="cats">${[...new Set(items.map(i => i.category))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
       ${n ? `<label>จำนวนเริ่มต้น<input id="qty" type="number" inputmode="decimal" step="any" value="0"></label>` : ''}
-      <div id="msg"></div><button class="btn" id="save">บันทึก</button><button class="btn ghost" id="cancel">ยกเลิก</button></div>`);
+      <div id="msg"></div><button class="btn" id="save">บันทึก</button><button class="btn ghost" id="cancel">ยกเลิก</button>${n ? '' : '<button class="btn danger" id="del">ลบสินค้า</button>'}</div>`);
   $('#cancel').onclick = closeSheet;
+  // picture: nothing is uploaded or removed until Save
+  let blob = null, drop = false, url = '';
+  const showPic = () => { const src = url || (!drop && it.image_path ? imgUrl(it.image_path) : '');
+    $('#prev').innerHTML = src ? `<img class="photo" src="${esc(src)}" alt="รูปสินค้า">` : '<div class="nophoto">ยังไม่มีรูป</div>';
+    $('#pick').textContent = src ? 'เปลี่ยนรูป' : '+ เพิ่มรูป'; $('#unpic').classList.toggle('hide', !src); };
+  showPic();
+  $('#pick').onclick = () => $('#file').click();
+  $('#unpic').onclick = () => { blob = null; url = ''; drop = true; $('#file').value = ''; showPic(); };
+  $('#file').onchange = async () => { const f = $('#file').files[0]; if (!f) return; $('#save').disabled = true;
+    try { blob = await shrink(f); url = URL.createObjectURL(blob); drop = false; $('#msg').innerHTML = ''; showPic(); }
+    catch { $('#msg').innerHTML = '<div class="note bad">เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG</div>'; }
+    $('#save').disabled = false; };
+  if (!n) $('#del').onclick = async () => { const b = $('#del');
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'กดอีกครั้งเพื่อยืนยันการลบ'; return $('#msg').innerHTML = '<div class="note bad">สินค้าจะหายจากรายการเบิกและสต็อก ประวัติยังอยู่ และกู้คืนได้ที่ตัวกรอง “ที่ลบแล้ว”</div>'; }
+    b.disabled = true; const { error } = await sb.from('items').update({ active: false, updated_at: new Date().toISOString() }).eq('code', it.code);
+    if (error) { b.disabled = false; return $('#msg').innerHTML = `<div class="note bad">${esc(error.message)}</div>`; } toast('ลบแล้ว'); route(); };
   $('#save').onclick = async () => {
     const say = (k, t) => $('#msg').innerHTML = `<div class="note ${k}">${esc(t)}</div>`;
     const row = { name: $('#name').value.trim(), unit: $('#unit').value.trim(), min_qty: +$('#min').value || 0, category: $('#cat').value.trim() };
     if (!row.name) return say('bad', 'กรอกชื่อสินค้า');
-    $('#save').disabled = true; let r;
-    if (n) { const code = $('#code').value.trim(); if (!code) { $('#save').disabled = false; return say('bad', 'กรอกรหัสสินค้า'); }
-      r = await sb.from('items').insert({ ...row, code, qty: 0 });
+    const code = n ? $('#code').value.trim() : it.code;
+    if (n && !code) return say('bad', 'กรอกรหัสสินค้า');
+    if (n && [...items, ...gone].some(i => i.code === code)) return say('bad', 'รหัสนี้มีแล้ว (ถ้าเคยลบไป ให้กู้คืนที่ตัวกรอง “ที่ลบแล้ว”)');
+    if (!n && $('#newq').value !== '' && !$('#why').value.trim()) return say('bad', 'บอกเหตุผลที่ปรับยอดด้วย');
+    $('#save').disabled = true; let r, up = '';
+    if (blob) { up = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('') + '.jpg';
+      const u = await sb.storage.from('item-images').upload(up, blob, { contentType: 'image/jpeg' });
+      if (u.error) { $('#save').disabled = false; return say('bad', 'อัปโหลดรูปไม่สำเร็จ: ' + u.error.message); }
+      row.image_path = up; }
+    else if (drop) row.image_path = null;
+    // after the item row is written: remove the replaced file, or the unused upload if it failed
+    const oldPic = n ? '' : it.image_path;
+    const tidy = async failed => { const old = failed ? up : ('image_path' in row ? oldPic : ''); if (old) await sb.storage.from('item-images').remove([old]); };
+    if (n) {
+      r = await sb.from('items').insert({ ...row, code, qty: 0 }); await tidy(!!r.error);
       if (!r.error) { await sb.from('movements').insert({ type:'NEW', code, qty: 0, actor: me.display_name, dept: row.category, note:'เพิ่มสินค้าใหม่' });
         const q0 = +$('#qty').value || 0; if (q0 > 0) r = await sb.rpc('set_stock', { p_code: code, p_new_qty: q0, p_note: 'ยอดเริ่มต้น' }); } }
-    else { if ($('#newq').value !== '' && !$('#why').value.trim()) { $('#save').disabled = false; return say('bad', 'บอกเหตุผลที่ปรับยอดด้วย'); }
-      r = await sb.from('items').update({ ...row, updated_at: new Date().toISOString() }).eq('code', it.code);
+    else {
+      r = await sb.from('items').update({ ...row, updated_at: new Date().toISOString() }).eq('code', it.code); await tidy(!!r.error);
       const nq = $('#newq').value; if (!r.error && nq !== '') {
         r = await sb.rpc('set_stock', { p_code: it.code, p_new_qty: +nq, p_note: $('#why').value.trim() }); } }
     if (r.error) { $('#save').disabled = false; return say('bad', r.error.message); }

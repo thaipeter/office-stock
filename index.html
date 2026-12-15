@@ -2,8 +2,12 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b04e69">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="สต็อกออฟฟิศ"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>สต็อกของใช้สำนักงาน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -190,6 +194,12 @@ body[data-page]:not([data-page=home]){background:var(--bg)}
 .stock-t .n{text-align:right;font-variant-numeric:tabular-nums}
 .stock-t td button{border:0;background:none;padding:0;font:500 16px Sarabun,sans-serif;color:inherit;text-align:left;cursor:pointer}
 .khint{display:none}@media(min-width:1024px){.khint{display:block;font-size:13.5px;margin:8px 0 0}}
+/* phone */
+html{-webkit-text-size-adjust:100%}button,.pick,.chip,nav button,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#cartBar{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--rose);color:#fff;border-radius:99px;padding:6px 6px 6px 20px;box-shadow:0 6px 22px rgba(120,40,64,.35);font-weight:500}
+#cartBar button{border:0;background:#fff;color:var(--rose);font:500 16px Prompt,Sarabun,sans-serif;border-radius:99px;min-height:44px;padding:0 18px;cursor:pointer}
+@media(min-width:1024px){#cartBar{display:none!important}}
+@media(hover:hover) and (pointer:fine){#snap{display:none}}
 /* item pictures */
 .thumb{width:48px;height:48px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);object-fit:cover;display:grid;place-items:center;color:var(--mut)}
 .thumb svg{width:22px;height:22px;opacity:.6}
@@ -425,6 +435,7 @@ async function moveForm(type, root) {
         <div id="res"></div>
       </div>
       <div id="cartBox"></div>
+      <div id="cartBar" class="hide"></div>
     </div>`;
   const who = q$('#person'); who.oninput = () => S.who = who.value;
   const matches = q => items.filter(i => i.active && `${i.code} ${i.name} ${i.category}`.toLowerCase().includes(q))
@@ -438,14 +449,20 @@ async function moveForm(type, root) {
   const isBad = () => S.lines.some(l => !(l.qty > 0) || (out && l.qty > +find(l.code).qty));
   const info = l => { const i = find(l.code), over = out && l.qty > +i.qty;
     return `<div class="t">${esc(i.name)}</div><div class="s">${esc(i.code)} · มี ${fmt(i.qty)} ${esc(i.unit)}${over ? '' : ' → ' + fmt(+i.qty + (out ? -l.qty : +l.qty)) + ' หลัง' + (out ? 'เบิก' : 'รับ')}</div>${over ? `<div class="err">มีไม่พอ เหลือ ${fmt(i.qty)} ${esc(i.unit)}</div>` : ''}`; };
+  let seen = false;
+  const updBar = () => { const bar = q$('#cartBar'); if (!bar) return; const k = S.lines.length;
+    bar.classList.toggle('hide', !k || seen);
+    bar.innerHTML = `<span>เลือกแล้ว ${k} รายการ</span><button type="button" id="goCart">${out ? 'ไปยืนยันเบิก' : 'ไปยืนยันรับเข้า'} ↓</button>`; };
   const drawCart = () => {
     q$('#cartBox').innerHTML = S.lines.length ? `<div class="card"><h3 style="margin:0 0 4px;font-weight:500">รายการที่เลือก (${S.lines.length})</h3>${S.lines.map(l => { return `<div class="row" style="align-items:flex-start"><div class="grow" data-info="${esc(l.code)}">${info(l)}</div>
         <div class="stepper"><button data-dec="${esc(l.code)}" aria-label="ลดจำนวน">−</button><input type="number" inputmode="decimal" min="0" step="any" value="${l.qty}" data-set="${esc(l.code)}" aria-label="จำนวน"><button data-inc="${esc(l.code)}" aria-label="เพิ่มจำนวน">+</button></div>
         <button class="x" data-rm="${esc(l.code)}" aria-label="เอาออก">×</button></div>`; }).join('')}
       <label style="margin-top:12px">หมายเหตุ (ไม่บังคับ)<input id="note" value="${esc(S.note)}"></label></div>
       <button class="btn" id="submit" ${isBad() ? 'disabled' : ''}>${out ? 'ยืนยันการเบิก' : 'ยืนยันการรับเข้า'} ${S.lines.length} รายการ</button><div id="msg"></div>` : '';
-    const n = q$('#note'); if (n) n.oninput = () => S.note = n.value; };
+    const n = q$('#note'); if (n) n.oninput = () => S.note = n.value; updBar(); };
   drawRes(); drawCart();
+  if ('IntersectionObserver' in window) new IntersectionObserver(en => { seen = en[0].isIntersecting; updBar(); }).observe(q$('#cartBox'));
+  q$('#cartBar').onclick = () => q$('#cartBox').scrollIntoView({behavior: 'smooth', block: 'start'});
   q$('#q').oninput = drawRes;
   const toQty = code => { const el = [...root.querySelectorAll('[data-set]')].find(x => x.dataset.set === code); if (el) { el.focus(); el.select(); } };
   q$('#body').onkeydown = e => {
@@ -523,7 +540,7 @@ function itemSheet(it) {
   it ||= {code:'', name:'', qty:0, unit:'', min_qty:0, category:''};
   openSheet(`<h1>${n ? 'เพิ่มสินค้าใหม่' : esc(it.name)}</h1>${n ? '' : `<p class="sub">${esc(it.code)} · ${esc(it.category)}</p>`}
     <div class="form" style="margin-top:14px">
-      <div><div id="prev"></div><div class="picbtns"><button type="button" class="btn soft sm" id="pick"></button><button type="button" class="btn ghost sm" id="unpic">ลบรูป</button></div><input type="file" id="file" accept="image/*" hidden></div>
+      <div><div id="prev"></div><div class="picbtns"><button type="button" class="btn soft sm" id="pick"></button><button type="button" class="btn soft sm" id="snap">ถ่ายรูป</button><button type="button" class="btn ghost sm" id="unpic">ลบรูป</button></div><input type="file" id="file" accept="image/*" hidden><input type="file" id="cam" accept="image/*" capture="environment" hidden></div>
       ${n ? `<label>รหัสสินค้า<input id="code" placeholder="เช่น A-043"></label>` : `<div class="card"><label>นับของแล้วเหลือเท่าไร (ตอนนี้ ${fmt(it.qty)} ${esc(it.unit)})<input id="newq" type="number" inputmode="decimal" step="any" placeholder="ใส่จำนวนที่นับได้"></label>
         <label style="margin-top:10px">เหตุผลที่ปรับ<input id="why" placeholder="เช่น นับสต็อกประจำเดือน"></label></div>`}
       <label>ชื่อสินค้า<input id="name" value="${esc(it.name)}"></label>
@@ -538,12 +555,13 @@ function itemSheet(it) {
     $('#prev').innerHTML = src ? `<img class="photo" src="${esc(src)}" alt="รูปสินค้า">` : '<div class="nophoto">ยังไม่มีรูป</div>';
     $('#pick').textContent = src ? 'เปลี่ยนรูป' : '+ เพิ่มรูป'; $('#unpic').classList.toggle('hide', !src); };
   showPic();
-  $('#pick').onclick = () => $('#file').click();
-  $('#unpic').onclick = () => { blob = null; url = ''; drop = true; $('#file').value = ''; showPic(); };
-  $('#file').onchange = async () => { const f = $('#file').files[0]; if (!f) return; $('#save').disabled = true;
+  $('#pick').onclick = () => $('#file').click(); $('#snap').onclick = () => $('#cam').click();
+  $('#unpic').onclick = () => { blob = null; url = ''; drop = true; $('#file').value = ''; $('#cam').value = ''; showPic(); };
+  const take = async inp => { const f = inp.files[0]; if (!f) return; $('#save').disabled = true;
     try { blob = await shrink(f); url = URL.createObjectURL(blob); drop = false; $('#msg').innerHTML = ''; showPic(); }
     catch { $('#msg').innerHTML = '<div class="note bad">เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG</div>'; }
     $('#save').disabled = false; };
+  $('#file').onchange = () => take($('#file')); $('#cam').onchange = () => take($('#cam'));
   if (!n) $('#del').onclick = async () => { const b = $('#del');
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'กดอีกครั้งเพื่อยืนยันการลบ'; return $('#msg').innerHTML = '<div class="note bad">สินค้าจะหายจากรายการเบิกและสต็อก ประวัติยังอยู่ และกู้คืนได้ที่ตัวกรอง “ที่ลบแล้ว”</div>'; }
     b.disabled = true; const { error } = await sb.from('items').update({ active: false, updated_at: new Date().toISOString() }).eq('code', it.code);
